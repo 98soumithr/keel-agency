@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keel — Creative Agency Portfolio</title>
+  <meta name="description" content="Keel is a creative agency building websites, apps, AI automation, and AI-generated content.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    :root {
+      --bg: #F9FAFB;
+      --white: #FFFFFF;
+      --ink: #0A0A0A;
+      --ink2: #3D3D3D;
+      --ink3: #8A8A8A;
+      --border: #E5E7EB;
+      --indigo: #4F46E5;
+      --indigo-light: #EEF2FF;
+      --violet: #7C3AED;
+      --cyan: #0891B2;
+      --rose: #E11D48;
+      --amber: #D97706;
+      --green: #16A34A;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow:    0 4px 16px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.04);
+      --shadow-xl: 0 24px 64px rgba(0,0,0,0.14);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    @media (pointer: coarse) { body { cursor: auto; } #cur-dot, #cur-ring { display: none; } }
+
+    /* ── CURSOR ── */
+    #cur-dot {
+      position: fixed; width: 7px; height: 7px;
+      background: var(--indigo); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      top: 0; left: 0; transform: translate(-50%,-50%);
+      transition: transform .1s;
+    }
+    #cur-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1.5px solid rgba(79,70,229,.4); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      top: 0; left: 0; transform: translate(-50%,-50%);
+      transition: width .2s, height .2s, border-color .2s, background .2s;
+    }
+    #cur-ring.on { width: 54px; height: 54px; border-color: rgba(124,58,237,.5); background: rgba(79,70,229,.04); }
+
+    /* ── PROGRESS ── */
+    #progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 9999; background: linear-gradient(90deg,var(--indigo),var(--violet),var(--cyan)); transform-origin: left; transform: scaleX(0); }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 3px; } ::-webkit-scrollbar-thumb { background: rgba(79,70,229,.25); border-radius: 2px; }
+
+    /* ── TYPOGRAPHY ── */
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ── NAV ── */
+    #nav {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 100; display: flex; align-items: center; gap: 28px;
+      background: rgba(255,255,255,.88); backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 100px;
+      padding: 10px 24px;
+      box-shadow: var(--shadow);
+      transition: box-shadow .3s;
+    }
+    #nav.raised { box-shadow: var(--shadow-lg); }
+    .nav-logo { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1rem; color:var(--indigo); text-decoration:none; letter-spacing:-.01em; }
+    .nav-a { font-family:'JetBrains Mono',monospace; font-size:.75rem; color:var(--ink3); text-decoration:none; transition:color .2s; letter-spacing:.02em; }
+    .nav-a:hover { color: var(--indigo); }
+    .nav-cta { font-family:'Space Grotesk',sans-serif; font-size:.8rem; font-weight:600; color:#fff; background:var(--indigo); padding:7px 18px; border-radius:100px; text-decoration:none; transition:all .2s; }
+    .nav-cta:hover { background: var(--violet); transform: translateY(-1px); }
+
+    /* ── SECTION LABEL ── */
+    .label { font-family:'JetBrains Mono',monospace; font-size:.65rem; letter-spacing:.18em; text-transform:uppercase; color:var(--indigo); display:flex; align-items:center; gap:8px; }
+    .label::before { content:''; width:20px; height:1.5px; background:var(--indigo); border-radius:1px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: var(--shadow);
+      transition: transform .3s ease, box-shadow .3s ease, border-color .3s;
+      position: relative; overflow: hidden;
+    }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-xl); border-color: rgba(79,70,229,.15); }
+    .card::before {
+      content:''; position:absolute; inset:0; border-radius:inherit;
+      background: radial-gradient(500px circle at var(--mx,50%) var(--my,50%), rgba(79,70,229,.05), transparent 40%);
+      opacity:0; transition:opacity .35s; pointer-events:none; z-index:0;
+    }
+    .card:hover::before { opacity:1; }
+    .card > * { position:relative; z-index:1; }
+
+    /* ── BUTTONS ── */
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border-radius:10px; font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:.85rem; text-decoration:none; cursor:pointer; border:none; transition:all .22s; }
+    .btn-fill { background:var(--indigo); color:#fff; box-shadow:0 4px 14px rgba(79,70,229,.25); }
+    .btn-fill:hover { background:var(--violet); transform:translateY(-2px); box-shadow:0 8px 24px rgba(79,70,229,.35); }
+    .btn-outline { background:transparent; color:var(--ink2); border:1.5px solid var(--border); }
+    .btn-outline:hover { border-color:rgba(79,70,229,.4); color:var(--indigo); background:rgba(79,70,229,.03); }
+    .btn-sm { padding:7px 16px; font-size:.78rem; border-radius:8px; }
+
+    /* ── BADGES ── */
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:100px; font-family:'JetBrains Mono',monospace; font-size:.65rem; white-space:nowrap; }
+    .badge-indigo { background:#EEF2FF; color:var(--indigo); border:1px solid rgba(79,70,229,.2); }
+    .badge-cyan { background:#E0F7FA; color:#0369A1; border:1px solid rgba(8,145,178,.2); }
+    .badge-violet { background:#F5F3FF; color:var(--violet); border:1px solid rgba(124,58,237,.2); }
+    .badge-green { background:#DCFCE7; color:var(--green); border:1px solid rgba(22,163,74,.2); }
+    .badge-amber { background:#FFFBEB; color:var(--amber); border:1px solid rgba(217,119,6,.2); }
+    .badge-rose { background:#FFF1F2; color:var(--rose); border:1px solid rgba(225,29,72,.2); }
+    .badge-dark { background:#F1F5F9; color:#334155; border:1px solid #CBD5E1; }
+
+    /* ── STATUS PILL ── */
+    .status { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:100px; font-family:'JetBrains Mono',monospace; font-size:.62rem; letter-spacing:.04em; text-transform:uppercase; }
+    .status-live { background:#DCFCE7; border:1px solid #86EFAC; color:#166534; }
+    .status-ai { background:#F5F3FF; border:1px solid #C4B5FD; color:#5B21B6; }
+    .status-dot { width:5px; height:5px; border-radius:50%; animation:blink2 2s infinite; }
+    .status-live .status-dot { background:#16A34A; }
+    .status-ai .status-dot { background:#7C3AED; }
+    @keyframes blink2 { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* ── SCROLL REVEAL ── */
+    .r, .rl, .rr { opacity:1; transform:none; }
+    .r.anim-ready { opacity:0; transform:translateY(26px); transition:opacity .6s ease, transform .6s ease; }
+    .rl.anim-ready { opacity:0; transform:translateX(-32px); transition:opacity .6s ease, transform .6s ease; }
+    .rr.anim-ready { opacity:0; transform:translateX(32px); transition:opacity .6s ease, transform .6s ease; }
+    .r.in, .rl.in, .rr.in { opacity:1 !important; transform:none !important; }
+
+    /* ── PAGE LOAD ── */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .a1{animation:fadeUp .8s ease forwards}
+    .a2{animation:fadeUp .8s .1s ease both}
+    .a3{animation:fadeUp .8s .2s ease both}
+    .a4{animation:fadeUp .8s .32s ease both}
+    .a5{animation:fadeUp .8s .44s ease both}
+
+    /* ── TYPEWRITER ── */
+    #tw-cursor { display:inline-block; width:2px; height:1em; background:var(--indigo); vertical-align:middle; margin-left:2px; animation:blink3 .7s step-end infinite; }
+    @keyframes blink3 { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── AVAILABILITY ── */
+    .avail { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:100px; background:#DCFCE7; border:1px solid #86EFAC; font-family:'JetBrains Mono',monospace; font-size:.68rem; color:#166534; }
+    .avail-dot { width:7px; height:7px; border-radius:50%; background:#16A34A; animation:pulse3 2s infinite; }
+    @keyframes pulse3 { 0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.45)} 50%{box-shadow:0 0 0 5px rgba(22,163,74,0)} }
+
+    /* ── BROWSER MOCKUP ── */
+    .browser {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .browser-bar {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; background: #F3F4F6;
+      border-bottom: 1px solid var(--border);
+    }
+    .browser-dots { display:flex; gap:5px; }
+    .browser-dots span { width:9px; height:9px; border-radius:50%; }
+    .browser-dots .d1 { background:#FC5F57; }
+    .browser-dots .d2 { background:#FDBC2C; }
+    .browser-dots .d3 { background:#25C93F; }
+    .browser-url {
+      flex: 1; background: #fff; border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 10px;
+      font-family:'JetBrains Mono',monospace; font-size:.68rem; color:var(--ink3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .browser-viewport {
+      width: 100%; aspect-ratio: 16/9;
+      position: relative; overflow: hidden; background: #f9f9f9;
+    }
+    .browser-viewport iframe {
+      width: 1440px; height: 900px;
+      transform: scale(0.347); transform-origin: top left;
+      pointer-events: none; border: none; display: block;
+      /* Force scale to fill container */
+    }
+    .browser-viewport::after {
+      content: ''; position:absolute; inset:0;
+      cursor: pointer; z-index: 10;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-outer { overflow: hidden; }
+    .marquee-inner { display:flex; gap:10px; width:max-content; animation:marquee 28s linear infinite; }
+    .marquee-inner:hover { animation-play-state: paused; }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── DIVIDER ── */
+    .divider { height:1px; background:linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent); }
+
+    /* ── MEDIA ── */
+    .proj-img { width:100%; object-fit:cover; display:block; border-radius:12px; border:1px solid var(--border); transition:transform .5s ease; }
+    .card:hover .proj-img { transform: scale(1.02); }
+    .proj-video { width:100%; object-fit:cover; display:block; border-radius:12px; border:1px solid var(--border); background:#000; }
+
+    /* ── HERO DOT GRID ── */
+    .dot-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(circle, rgba(79,70,229,.12) 1px, transparent 1px);
+      background-size: 32px 32px;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 40%, transparent 75%);
+      mask-image: radial-gradient(ellipse at 50% 0%, black 40%, transparent 75%);
+    }
+
+    /* ── HERO GRADIENT BLOB ── */
+    .blob {
+      position:absolute; border-radius:50%;
+      pointer-events:none; filter:blur(80px); opacity:.55;
+      animation: blobfloat 12s ease-in-out infinite;
+    }
+    @keyframes blobfloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(30px,-20px) scale(1.04)} 66%{transform:translate(-15px,15px) scale(.97)} }
+
+    /* ── GRADIENT TEXT ── */
+    .g-text {
+      background: linear-gradient(135deg,#4F46E5 0%,#7C3AED 45%,#0891B2 100%);
+      background-size:200% 200%;
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+      animation: gpan 5s ease infinite;
+    }
+    @keyframes gpan { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+    /* ── STAT CARD ── */
+    .stat-num { font-family:'Space Grotesk',sans-serif; font-size:2.8rem; font-weight:700; line-height:1; }
+
+    /* ── VIDEO GRID ── */
+    .video-grid { display:grid; gap:14px; }
+
+    /* ── CONTACT ── */
+    .c-field { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:11px 14px; font-family:'Inter',sans-serif; font-size:.88rem; color:var(--ink); transition:border-color .2s; outline:none; }
+    .c-field:focus { border-color:rgba(79,70,229,.45); background:#fff; }
+    .c-field::placeholder { color:var(--ink3); }
+
+    /* ── REDUCED MOTION ── */
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- ════════════════════════════════════════
+     NAV
+════════════════════════════════════════ -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Keel</a>
+  <a href="#work"      class="nav-a">work</a>
+  <a href="#websites"  class="nav-a">websites</a>
+  <a href="#apps"      class="nav-a">apps</a>
+  <a href="#ai"        class="nav-a">ai</a>
+  <a href="#creatives" class="nav-a">creatives</a>
+  <a href="#contact"   class="nav-cta">Contact Us</a>
+</nav>
+
+<!-- ════════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section style="min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:120px 6vw 80px; position:relative; overflow:hidden; background:var(--white);">
+  <div class="dot-grid"></div>
+  <div class="blob" style="width:520px;height:520px;background:rgba(79,70,229,.1);top:-120px;left:-100px;animation-delay:0s;"></div>
+  <div class="blob" style="width:380px;height:380px;background:rgba(8,145,178,.08);top:200px;right:-80px;animation-delay:-5s;"></div>
+  <div class="blob" style="width:280px;height:280px;background:rgba(124,58,237,.07);bottom:80px;left:35%;animation-delay:-9s;"></div>
+
+  <div style="max-width:900px; position:relative; z-index:2;">
+    <div class="a1 avail mb-8"><div class="avail-dot"></div>We're taking on new projects</div>
+
+    <h1 class="a2 font-display" style="font-size:clamp(3.2rem,8vw,7rem); font-weight:700; line-height:1.03; letter-spacing:-.04em; margin-bottom:1.2rem;">
+      <span style="color:var(--ink);">We build things</span><br>
+      <span class="g-text">that matter.</span>
+    </h1>
+
+    <p class="a3" style="font-size:clamp(1rem,2vw,1.2rem); color:var(--ink2); line-height:1.7; max-width:580px; margin-bottom:1.4rem;">
+      <span id="tw-text"></span><span id="tw-cursor"></span>
+    </p>
+
+    <p class="a4" style="font-size:1rem; color:var(--ink3); max-width:520px; line-height:1.7; margin-bottom:2.5rem;">
+      Keel is a creative agency building world-class websites, high-performance apps, AI automation systems, and AI-generated content for forward-thinking brands.
+    </p>
+
+    <div class="a5" style="display:flex; gap:14px; flex-wrap:wrap;">
+      <a href="#work" class="btn btn-fill">View Our Work <span>↓</span></a>
+      <a href="#contact" class="btn btn-outline">Start a Project</a>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div style="position:absolute; bottom:36px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; opacity:.4; animation:fadeUp 1s .8s ease both;">
+    <span style="font-family:'JetBrains Mono',monospace; font-size:.6rem; letter-spacing:.15em; color:var(--ink3);">SCROLL</span>
+    <div style="width:1px; height:32px; background:linear-gradient(to bottom,var(--ink3),transparent);"></div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     MARQUEE STRIP
+════════════════════════════════════════ -->
+<div style="padding:14px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--bg); overflow:hidden;">
+  <div class="marquee-inner">
+    <span class="badge badge-indigo">Next.js</span><span class="badge badge-cyan">React</span><span class="badge badge-indigo">TypeScript</span><span class="badge badge-cyan">Node.js</span><span class="badge badge-violet">Supabase</span><span class="badge badge-indigo">GSAP</span><span class="badge badge-cyan">Tailwind CSS</span><span class="badge badge-violet">Firebase</span><span class="badge badge-indigo">Google Gemini</span><span class="badge badge-cyan">OpenAI</span><span class="badge badge-violet">Stripe</span><span class="badge badge-indigo">Framer Motion</span><span class="badge badge-cyan">Runway Veo 3.1</span><span class="badge badge-violet">Transformers.js</span><span class="badge badge-indigo">Voice AI</span><span class="badge badge-cyan">Midjourney</span>
+    <span class="badge badge-indigo">Next.js</span><span class="badge badge-cyan">React</span><span class="badge badge-indigo">TypeScript</span><span class="badge badge-cyan">Node.js</span><span class="badge badge-violet">Supabase</span><span class="badge badge-indigo">GSAP</span><span class="badge badge-cyan">Tailwind CSS</span><span class="badge badge-violet">Firebase</span><span class="badge badge-indigo">Google Gemini</span><span class="badge badge-cyan">OpenAI</span><span class="badge badge-violet">Stripe</span><span class="badge badge-indigo">Framer Motion</span><span class="badge badge-cyan">Runway Veo 3.1</span><span class="badge badge-violet">Transformers.js</span><span class="badge badge-indigo">Voice AI</span><span class="badge badge-cyan">Midjourney</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     STATS
+════════════════════════════════════════ -->
+<section id="work" style="background:var(--white); padding:80px 6vw;">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:20px; overflow:hidden;">
+      <div style="background:var(--white); padding:40px 32px; text-align:center;" class="r">
+        <div class="stat-num g-text">8+</div>
+        <div style="font-size:.85rem; color:var(--ink3); margin-top:6px;">Projects Delivered</div>
+      </div>
+      <div style="background:var(--white); padding:40px 32px; text-align:center;" class="r">
+        <div class="stat-num g-text">4</div>
+        <div style="font-size:.85rem; color:var(--ink3); margin-top:6px;">Service Areas</div>
+      </div>
+      <div style="background:var(--white); padding:40px 32px; text-align:center;" class="r">
+        <div class="stat-num g-text">3</div>
+        <div style="font-size:.85rem; color:var(--ink3); margin-top:6px;">AI APIs Integrated</div>
+      </div>
+      <div style="background:var(--white); padding:40px 32px; text-align:center;" class="r">
+        <div class="stat-num g-text">∞</div>
+        <div style="font-size:.85rem; color:var(--ink3); margin-top:6px;">Ideas to Ship</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     WEBSITES
+════════════════════════════════════════ -->
+<section id="websites" style="padding:100px 6vw; background:var(--bg);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="label r mb-3">01 — Websites</div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:56px;">
+      <h2 class="font-display r" style="font-size:clamp(2rem,4vw,3.2rem); font-weight:700; letter-spacing:-.03em; line-height:1.1;">Web Experiences</h2>
+      <p class="r" style="color:var(--ink3); font-size:.9rem; max-width:360px; line-height:1.6;">Designed and engineered from scratch — blending visual craft with technical precision.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:28px;">
+
+      <!-- VEU Studio -->
+      <div class="card rl" style="padding:0; overflow:hidden;">
+        <div style="padding:0; position:relative;">
+          <div class="browser">
+            <div class="browser-bar">
+              <div class="browser-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+              <div class="browser-url">98soumithr.github.io/veu-studio/</div>
+            </div>
+            <a href="https://98soumithr.github.io/veu-studio/" target="_blank" style="display:block; overflow:hidden; position:relative;">
+              <img src="assets/screenshots/veu-studio.png"
+                   onerror="this.src='https://placehold.co/1440x900/0f0800/e07b39?text=VEU+Studio'"
+                   alt="VEU Studio homepage"
+                   style="width:100%; height:280px; object-fit:cover; object-position:top; display:block; transition:transform .5s;">
+            </a>
+          </div>
+        </div>
+        <div style="padding:24px 26px 26px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+            <h3 class="font-display" style="font-size:1.2rem; font-weight:700;">VEU Studio</h3>
+            <span class="status status-live"><span class="status-dot"></span>Live</span>
+          </div>
+          <p style="font-size:.87rem; color:var(--ink2); line-height:1.7; margin-bottom:16px;">Dark luxury creative agency landing page. GSAP ScrollTrigger animations, pinned horizontal gallery, parallax hero, counter animations and looping marquee — built entirely in vanilla JS.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;">
+            <span class="badge badge-dark">GSAP 3</span><span class="badge badge-dark">ScrollTrigger</span><span class="badge badge-dark">Vanilla JS</span><span class="badge badge-dark">CSS Grid</span>
+          </div>
+          <a href="https://98soumithr.github.io/veu-studio/" target="_blank" class="btn btn-fill btn-sm">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            Open Live Site
+          </a>
+        </div>
+      </div>
+
+      <!-- Cortex -->
+      <div class="card rr" style="padding:0; overflow:hidden;">
+        <div style="padding:0; position:relative;">
+          <div class="browser">
+            <div class="browser-bar">
+              <div class="browser-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div>
+              <div class="browser-url">joincortex.xyz</div>
+            </div>
+            <a href="https://joincortex.xyz/" target="_blank" style="display:block; overflow:hidden; position:relative;">
+              <img src="assets/screenshots/cortex.png"
+                   onerror="this.src='https://placehold.co/1440x900/0a0f1e/6366f1?text=Cortex'"
+                   alt="Cortex homepage"
+                   style="width:100%; height:280px; object-fit:cover; object-position:top; display:block; transition:transform .5s;">
+            </a>
+          </div>
+        </div>
+        <div style="padding:24px 26px 26px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">
+            <h3 class="font-display" style="font-size:1.2rem; font-weight:700;">Cortex</h3>
+            <span class="status status-live"><span class="status-dot"></span>Live</span>
+          </div>
+          <p style="font-size:.87rem; color:var(--ink2); line-height:1.7; margin-bottom:16px;">Academic SaaS platform unifying task management, collaborative notes, whiteboards, and AI assistant. Built with React + Firebase, shipped to real students — v3.2.0.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;">
+            <span class="badge badge-dark">React</span><span class="badge badge-dark">Firebase</span><span class="badge badge-dark">Tailwind CSS</span><span class="badge badge-dark">GSAP</span>
+          </div>
+          <a href="https://joincortex.xyz/" target="_blank" class="btn btn-fill btn-sm">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            Open Live Site
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider" style="max-width:1200px; margin:0 auto;"></div>
+
+<!-- ════════════════════════════════════════
+     APPS
+════════════════════════════════════════ -->
+<section id="apps" style="padding:100px 6vw; background:var(--white);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="label r mb-3">02 — Apps</div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:56px;">
+      <h2 class="font-display r" style="font-size:clamp(2rem,4vw,3.2rem); font-weight:700; letter-spacing:-.03em;">Products We've Built</h2>
+      <p class="r" style="color:var(--ink3); font-size:.9rem; max-width:360px; line-height:1.6;">Full-stack applications solving real problems — with payments, auth, and production-grade polish.</p>
+    </div>
+
+    <!-- Curb Appeal FEATURED -->
+    <div class="card r" style="padding:36px; margin-bottom:28px; background:linear-gradient(135deg,#FAFBFF 0%,#F5F3FF 100%); border-color:rgba(79,70,229,.12);">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:start;">
+        <!-- Left: screenshots -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <img src="assets/curb-appeal-1.png" onerror="this.src='https://placehold.co/700x380/f0f0ff/4f46e5?text=Curb+Appeal'" alt="Curb Appeal main" style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block;">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+            <img src="assets/curb-appeal-2.png" onerror="this.src='https://placehold.co/240x100/f0f0ff/4f46e5'" alt="" style="width:100%; height:76px; object-fit:cover; border-radius:9px; border:1px solid var(--border); display:block;">
+            <img src="assets/curb-appeal-3.png" onerror="this.src='https://placehold.co/240x100/f0f0ff/4f46e5'" alt="" style="width:100%; height:76px; object-fit:cover; border-radius:9px; border:1px solid var(--border); display:block;">
+            <img src="assets/curb-appeal-logo.png" onerror="this.src='https://placehold.co/240x100/f0f0ff/4f46e5'" alt="" style="width:100%; height:76px; object-fit:contain; border-radius:9px; border:1px solid var(--border); display:block; background:#fff; padding:8px;">
+          </div>
+        </div>
+        <!-- Right: info -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h3 class="font-display" style="font-size:1.5rem; font-weight:700;">Curb Appeal</h3>
+            <span class="status status-live"><span class="status-dot"></span>Live</span>
+          </div>
+          <p style="font-size:.9rem; color:var(--ink2); line-height:1.75;">
+            AI-powered local SEO audit SaaS. Submit a business URL and receive a comprehensive visibility score with prioritised recommendations — Google Maps presence, local rankings, and citation consistency. Full subscription tier flow built on Stripe.
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:16px; background:rgba(79,70,229,.04); border-radius:12px; border:1px solid rgba(79,70,229,.1);">
+            <div style="text-align:center;">
+              <div class="font-mono g-text" style="font-size:1.1rem; font-weight:700;">Free</div>
+              <div style="font-size:.72rem; color:var(--ink3);">Audit, no card</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="font-mono g-text" style="font-size:1.1rem; font-weight:700;">AI</div>
+              <div style="font-size:.72rem; color:var(--ink3);">Prioritised fixes</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="badge badge-indigo">Next.js 15</span><span class="badge badge-cyan">Supabase</span><span class="badge badge-violet">Stripe</span><span class="badge badge-indigo">TypeScript</span><span class="badge badge-cyan">shadcn/ui</span><span class="badge badge-violet">Resend</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2-col: Subscription Sentinel + Charlie -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+
+      <!-- Subscription Sentinel -->
+      <div class="card rl" style="padding:0; overflow:hidden;">
+        <img src="https://placehold.co/640x260/f5f3ff/7c3aed?text=Subscription+Sentinel&font=sans-serif" alt="Subscription Sentinel" style="width:100%;height:200px;object-fit:cover;display:block;border-bottom:1px solid var(--border);">
+        <div style="padding:22px 24px 26px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
+            <h3 class="font-display" style="font-size:1.1rem; font-weight:700;">Subscription Sentinel</h3>
+            <span class="status status-ai flex-shrink-0"><span class="status-dot"></span>PWA</span>
+          </div>
+          <p style="font-size:.85rem; color:var(--ink2); line-height:1.7; margin-bottom:14px;">Desktop PWA tracking every subscription — renewal countdowns, spending analytics, calendar view of upcoming charges. Fully offline with IndexedDB.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
+            <span class="badge badge-indigo">React 19</span><span class="badge badge-cyan">Vite</span><span class="badge badge-violet">Zustand</span><span class="badge badge-indigo">Framer Motion</span><span class="badge badge-cyan">IndexedDB</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charlie Dashboard -->
+      <div class="card rr" style="padding:0; overflow:hidden;">
+        <img src="https://placehold.co/640x260/f0f4ff/0891b2?text=Charlie+Dashboard&font=sans-serif" alt="Charlie Dashboard" style="width:100%;height:200px;object-fit:cover;display:block;border-bottom:1px solid var(--border);">
+        <div style="padding:22px 24px 26px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px;">
+            <h3 class="font-display" style="font-size:1.1rem; font-weight:700;">Charlie Dashboard</h3>
+            <span class="status status-live"><span class="status-dot"></span>Live</span>
+          </div>
+          <p style="font-size:.85rem; color:var(--ink2); line-height:1.7; margin-bottom:14px;">Channel intelligence dashboard — real-time performance metrics, priority alert system (Critical / High / Medium), audience growth, and interactive Chart.js visualisations.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;">
+            <span class="badge badge-dark">Vanilla JS</span><span class="badge badge-cyan">Chart.js</span><span class="badge badge-dark">Tailwind CSS</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider" style="max-width:1200px; margin:0 auto;"></div>
+
+<!-- ════════════════════════════════════════
+     AI AUTOMATION
+════════════════════════════════════════ -->
+<section id="ai" style="padding:100px 6vw; background:var(--bg);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="label r mb-3">03 — AI Automation</div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:56px;">
+      <h2 class="font-display r" style="font-size:clamp(2rem,4vw,3.2rem); font-weight:700; letter-spacing:-.03em;">AI &amp; Automation</h2>
+      <p class="r" style="color:var(--ink3); font-size:.9rem; max-width:360px; line-height:1.6;">Building at the frontier — voice agents, video generation pipelines, and AI creative tools.</p>
+    </div>
+
+    <!-- Voice Agents -->
+    <div class="card r" style="padding:36px; margin-bottom:28px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:start;">
+        <!-- Info -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h3 class="font-display" style="font-size:1.4rem; font-weight:700;">Voice Agents</h3>
+            <span class="status status-ai"><span class="status-dot"></span>AI</span>
+          </div>
+          <p style="font-size:.9rem; color:var(--ink2); line-height:1.75;">
+            Production-ready AI voice agents for real businesses. Each agent handles natural conversations, answers FAQs, and qualifies leads with near-human fluency. Two live demos: Dental Clinic and Real Estate Agency.
+          </p>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:16px; background:rgba(124,58,237,.04); border-radius:12px; border:1px solid rgba(124,58,237,.12);">
+            <div style="text-align:center;">
+              <div class="font-mono" style="font-size:1rem; font-weight:700; color:var(--violet);">Live</div>
+              <div style="font-size:.68rem; color:var(--ink3);">Real demos</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="font-mono" style="font-size:1rem; font-weight:700; color:var(--indigo);">&lt;1s</div>
+              <div style="font-size:.68rem; color:var(--ink3);">Response</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="font-mono" style="font-size:1rem; font-weight:700; color:var(--cyan);">2</div>
+              <div style="font-size:.68rem; color:var(--ink3);">Verticals</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="badge badge-violet">Voice AI</span><span class="badge badge-indigo">NLP</span><span class="badge badge-cyan">Real-time</span><span class="badge badge-violet">TypeScript</span>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.68rem; color:var(--ink3); letter-spacing:.06em; padding-top:4px;">▶ Click videos to play</div>
+        </div>
+        <!-- Demo videos -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--ink3); letter-spacing:.08em; margin-bottom:6px;">DENTAL CLINIC</div>
+            <video controls muted playsinline preload="metadata"
+              style="width:100%; height:190px; object-fit:cover; border-radius:12px; border:1px solid var(--border); background:#111; display:block;"
+              src="assets/dental.mov"
+              onerror="this.parentElement.innerHTML='<div style=\'height:190px;background:#F1F5F9;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:.75rem;\'>Dental Clinic Demo</div>'">
+            </video>
+          </div>
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--ink3); letter-spacing:.08em; margin-bottom:6px;">REAL ESTATE</div>
+            <video controls muted playsinline preload="metadata"
+              style="width:100%; height:190px; object-fit:cover; border-radius:12px; border:1px solid var(--border); background:#111; display:block;"
+              src="assets/realestate-demo.mp4"
+              onerror="this.parentElement.innerHTML='<div style=\'height:190px;background:#F1F5F9;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:.75rem;\'>Real Estate Demo</div>'">
+            </video>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI UGC Generator -->
+    <div class="card r" style="padding:36px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:start;">
+        <!-- Info -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h3 class="font-display" style="font-size:1.4rem; font-weight:700;">AI UGC Video Generator</h3>
+            <span class="status status-ai"><span class="status-dot"></span>AI</span>
+          </div>
+          <p style="font-size:.9rem; color:var(--ink2); line-height:1.75;">
+            Automated pipeline: upload a product image and receive a marketing-ready UGC video. Google Gemini writes the script, OpenAI refines narration, Runway Veo 3.1 generates the final video. Express backend with job tracking.
+          </p>
+          <!-- Pipeline -->
+          <div style="display:flex; flex-direction:column; gap:8px; padding:16px; background:#F9FAFB; border-radius:12px; border:1px solid var(--border);">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="min-width:24px;height:24px;background:var(--indigo);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;font-weight:700;">1</span>
+              <span style="font-size:.82rem; color:var(--ink2);">Image upload → <strong>Gemini</strong> generates script</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="min-width:24px;height:24px;background:var(--violet);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;font-weight:700;">2</span>
+              <span style="font-size:.82rem; color:var(--ink2);"><strong>OpenAI</strong> refines narration + visual prompts</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="min-width:24px;height:24px;background:var(--cyan);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;font-weight:700;">3</span>
+              <span style="font-size:.82rem; color:var(--ink2);"><strong>Runway Veo 3.1</strong> renders the marketing video</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="badge badge-indigo">Node.js</span><span class="badge badge-cyan">Gemini API</span><span class="badge badge-violet">OpenAI</span><span class="badge badge-cyan">Runway Veo 3.1</span><span class="badge badge-indigo">TypeScript</span><span class="badge badge-cyan">Sharp</span>
+          </div>
+        </div>
+        <!-- UGC Videos -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--ink3); letter-spacing:.08em; margin-bottom:2px;">SAMPLE OUTPUTS</div>
+          <video controls muted loop playsinline preload="metadata"
+            style="width:100%; height:200px; object-fit:cover; border-radius:12px; border:1px solid var(--border); background:#111; display:block;"
+            src="assets/ugc-1.mp4"
+            onerror="this.parentElement.innerHTML='<div style=\'height:200px;background:#F1F5F9;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:.8rem;\'>UGC Output 1</div>'">
+          </video>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <video controls muted loop playsinline preload="metadata"
+              style="width:100%; height:120px; object-fit:cover; border-radius:10px; border:1px solid var(--border); background:#111; display:block;"
+              src="assets/ugc-2.mp4"
+              onerror="this.parentElement.innerHTML='<div style=\'height:120px;background:#F1F5F9;border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:.7rem;\'>UGC Output 2</div>'">
+            </video>
+            <video controls muted loop playsinline preload="metadata"
+              style="width:100%; height:120px; object-fit:cover; border-radius:10px; border:1px solid var(--border); background:#111; display:block;"
+              src="assets/ugc-3.mp4"
+              onerror="this.parentElement.innerHTML='<div style=\'height:120px;background:#F1F5F9;border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:.7rem;\'>UGC Output 3</div>'">
+            </video>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider" style="max-width:1200px; margin:0 auto;"></div>
+
+<!-- ════════════════════════════════════════
+     AI CREATIVES
+════════════════════════════════════════ -->
+<section id="creatives" style="padding:100px 6vw; background:var(--white);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="label r mb-3">04 — AI Creatives</div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:56px;">
+      <h2 class="font-display r" style="font-size:clamp(2rem,4vw,3.2rem); font-weight:700; letter-spacing:-.03em;">AI-Generated Content</h2>
+      <p class="r" style="color:var(--ink3); font-size:.9rem; max-width:380px; line-height:1.6;">Luxury imagery, lifestyle videos, real estate visuals, and UGC-style content created end-to-end with AI.</p>
+    </div>
+
+    <!-- Real Estate Videos (big row) -->
+    <div class="r" style="margin-bottom:20px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--ink3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; display:flex;align-items:center;gap:8px;"><span style="width:16px;height:1px;background:var(--ink3);"></span>Real Estate</div>
+      <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:14px;">
+        <video controls muted loop playsinline preload="metadata"
+          style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid var(--border); background:#111;"
+          src="assets/luxury-villa.mp4"
+          onerror="this.src=''; this.parentElement.innerHTML='<div style=\'height:240px;background:#F1F5F9;border-radius:14px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);\'>Luxury Villa</div>'">
+        </video>
+        <video controls muted loop playsinline preload="metadata"
+          style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid var(--border); background:#111;"
+          src="assets/interior.mp4"
+          onerror="this.src=''; this.parentElement.innerHTML='<div style=\'height:240px;background:#F1F5F9;border-radius:14px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);\'>Interior</div>'">
+        </video>
+        <video controls muted loop playsinline preload="metadata"
+          style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid var(--border); background:#111;"
+          src="assets/lifestyle-1.mp4"
+          onerror="this.src=''; this.parentElement.innerHTML='<div style=\'height:240px;background:#F1F5F9;border-radius:14px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink3);\'>Lifestyle</div>'">
+        </video>
+      </div>
+    </div>
+
+    <!-- Images row -->
+    <div class="r" style="margin-bottom:20px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--ink3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; display:flex;align-items:center;gap:8px;"><span style="width:16px;height:1px;background:var(--ink3);"></span>Product &amp; Editorial</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+        <img src="assets/jewelry.jpeg" onerror="this.src='https://placehold.co/400x280/fafafa/3d3d3d?text=Jewelry'" alt="Luxury Jewelry" style="width:100%; height:220px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block; transition:transform .5s;" class="proj-img">
+        <img src="assets/product-1.jpg" onerror="this.src='https://placehold.co/400x280/fafafa/3d3d3d?text=Product'" alt="Product Visual" style="width:100%; height:220px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block; transition:transform .5s;" class="proj-img">
+        <img src="assets/editorial-1.jpg" onerror="this.src='https://placehold.co/400x280/fafafa/3d3d3d?text=Editorial'" alt="Editorial" style="width:100%; height:220px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block; transition:transform .5s;" class="proj-img">
+        <img src="assets/editorial-2.jpg" onerror="this.src='https://placehold.co/400x280/fafafa/3d3d3d?text=Editorial+2'" alt="Editorial 2" style="width:100%; height:220px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block; transition:transform .5s;" class="proj-img">
+      </div>
+    </div>
+
+    <!-- More images / openart -->
+    <div class="r">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--ink3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; display:flex;align-items:center;gap:8px;"><span style="width:16px;height:1px;background:var(--ink3);"></span>AI Art</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px;">
+        <img src="assets/openart-1.jpg" onerror="this.src='https://placehold.co/400x300/fafafa/3d3d3d?text=AI+Art+1'" alt="AI Art 1" style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block;" class="proj-img">
+        <img src="assets/openart-2.jpg" onerror="this.src='https://placehold.co/400x300/fafafa/3d3d3d?text=AI+Art+2'" alt="AI Art 2" style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block;" class="proj-img">
+        <img src="assets/editorial-3.webp" onerror="this.src='https://placehold.co/400x300/fafafa/3d3d3d?text=AI+Art+3'" alt="AI Art 3" style="width:100%; height:240px; object-fit:cover; border-radius:14px; border:1px solid var(--border); display:block;" class="proj-img">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider" style="max-width:1200px; margin:0 auto;"></div>
+
+<!-- ════════════════════════════════════════
+     CONTACT
+════════════════════════════════════════ -->
+<section id="contact" style="padding:100px 6vw; background:var(--bg);">
+  <div style="max-width:1200px; margin:0 auto;">
+    <div class="label r mb-3">05 — Contact</div>
+    <h2 class="font-display r" style="font-size:clamp(2rem,4vw,3.2rem); font-weight:700; letter-spacing:-.03em; margin-bottom:14px;">Start a Project</h2>
+    <p class="r" style="color:var(--ink3); max-width:480px; line-height:1.7; margin-bottom:56px;">Have an idea or a project in mind? Tell us about it — we'll get back within 24 hours.</p>
+
+    <div style="display:grid; grid-template-columns:3fr 2fr; gap:32px; align-items:start;">
+
+      <!-- Form -->
+      <div class="card rl" style="padding:36px;">
+        <form id="cform" onsubmit="handleForm(event)" style="display:flex; flex-direction:column; gap:18px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <label style="font-family:'JetBrains Mono',monospace; font-size:.63rem; color:var(--ink3); letter-spacing:.08em;">NAME</label>
+              <input type="text" placeholder="Your name" class="c-field" required>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <label style="font-family:'JetBrains Mono',monospace; font-size:.63rem; color:var(--ink3); letter-spacing:.08em;">EMAIL</label>
+              <input type="email" placeholder="you@company.com" class="c-field" required>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-family:'JetBrains Mono',monospace; font-size:.63rem; color:var(--ink3); letter-spacing:.08em;">PROJECT TYPE</label>
+            <select class="c-field">
+              <option value="">Select a service...</option>
+              <option>Website Design &amp; Development</option>
+              <option>App / SaaS Development</option>
+              <option>AI Automation</option>
+              <option>AI Creative Content</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="font-family:'JetBrains Mono',monospace; font-size:.63rem; color:var(--ink3); letter-spacing:.08em;">TELL US ABOUT YOUR PROJECT</label>
+            <textarea rows="5" placeholder="Describe your project, goals, and timeline..." class="c-field" style="resize:none;" required></textarea>
+          </div>
+          <button type="submit" id="form-btn" class="btn btn-fill" style="width:100%; justify-content:center;">
+            <span id="form-btn-text">Send Message →</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Info -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+
+        <div class="card rr" style="padding:24px;">
+          <h3 class="font-display" style="font-size:1rem; font-weight:700; margin-bottom:14px;">Find us online</h3>
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <a href="https://github.com/98soumithr" target="_blank" style="display:flex; align-items:center; gap:12px; padding:10px; border-radius:10px; text-decoration:none; transition:background .2s;" onmouseenter="this.style.background='var(--bg)'" onmouseleave="this.style.background='transparent'">
+              <div style="width:36px;height:36px;border-radius:9px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;background:var(--bg);">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              </div>
+              <div>
+                <div style="font-size:.85rem; font-weight:500; color:var(--ink);">GitHub</div>
+                <div style="font-size:.72rem; color:var(--ink3);">@98soumithr</div>
+              </div>
+            </a>
+            <a href="mailto:manyamsoumithreddy@gmail.com" style="display:flex; align-items:center; gap:12px; padding:10px; border-radius:10px; text-decoration:none; transition:background .2s;" onmouseenter="this.style.background='var(--bg)'" onmouseleave="this.style.background='transparent'">
+              <div style="width:36px;height:36px;border-radius:9px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;background:#EEF2FF; font-size:1rem;">📧</div>
+              <div>
+                <div style="font-size:.85rem; font-weight:500; color:var(--ink);">Email</div>
+                <div style="font-size:.72rem; color:var(--ink3);">manyamsoumithreddy@gmail.com</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="card rr" style="padding:24px; background:linear-gradient(135deg,#F0FDF4,#EEF2FF); border-color:rgba(22,163,74,.15);">
+          <div class="avail" style="margin-bottom:12px;"><div class="avail-dot"></div>Taking on projects</div>
+          <p style="font-size:.85rem; color:var(--ink2); line-height:1.65;">Open to websites, apps, AI automation, and creative content projects. Typical response: <strong>within 24 hours</strong>.</p>
+        </div>
+
+        <div class="card rr" style="padding:20px 24px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--ink3); letter-spacing:.08em; margin-bottom:12px;">SERVICES</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:.85rem; color:var(--ink2);">Website Design &amp; Dev</span>
+              <span class="badge badge-indigo">Available</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:.85rem; color:var(--ink2);">App / SaaS Build</span>
+              <span class="badge badge-indigo">Available</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:.85rem; color:var(--ink2);">AI Automation</span>
+              <span class="badge badge-violet">Available</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:.85rem; color:var(--ink2);">AI Creatives</span>
+              <span class="badge badge-cyan">Available</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer style="background:var(--ink); padding:48px 6vw;">
+  <div style="max-width:1200px; margin:0 auto; display:flex; flex-direction:column; gap:32px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:24px;">
+      <div>
+        <div class="font-display" style="font-size:1.5rem; font-weight:700; color:#fff; letter-spacing:-.02em; margin-bottom:8px;">Keel</div>
+        <p style="color:#6B7280; font-size:.85rem; max-width:280px; line-height:1.6;">Creative agency building websites, apps, AI automation, and AI-generated content.</p>
+      </div>
+      <div style="display:flex; gap:48px; flex-wrap:wrap;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:#4B5563; letter-spacing:.1em; margin-bottom:12px;">WORK</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <a href="#websites" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">Websites</a>
+            <a href="#apps" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">Apps</a>
+            <a href="#ai" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">AI Automation</a>
+            <a href="#creatives" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">AI Creatives</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:.62rem; color:#4B5563; letter-spacing:.1em; margin-bottom:12px;">LINKS</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <a href="https://98soumithr.github.io/veu-studio/" target="_blank" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">VEU Studio ↗</a>
+            <a href="https://joincortex.xyz/" target="_blank" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">Cortex ↗</a>
+            <a href="https://github.com/98soumithr" target="_blank" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">GitHub ↗</a>
+            <a href="mailto:manyamsoumithreddy@gmail.com" style="color:#9CA3AF; font-size:.85rem; text-decoration:none; transition:color .2s;" onmouseenter="this.style.color='#fff'" onmouseleave="this.style.color='#9CA3AF'">Email ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid #1F2937; padding-top:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <div style="color:#4B5563; font-size:.78rem;">© 2025 Keel Agency · Hyderabad, India</div>
+      <div style="color:#4B5563; font-size:.78rem; font-family:'JetBrains Mono',monospace;">Built by Keel</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════ -->
+<script>
+/* CURSOR */
+const cdot = document.getElementById('cur-dot');
+const cring = document.getElementById('cur-ring');
+document.addEventListener('mousemove', e => {
+  cdot.style.left = e.clientX + 'px'; cdot.style.top = e.clientY + 'px';
+  setTimeout(() => { cring.style.left = e.clientX+'px'; cring.style.top = e.clientY+'px'; }, 55);
+});
+document.querySelectorAll('a,button,.card,select').forEach(el => {
+  el.addEventListener('mouseenter', () => cring.classList.add('on'));
+  el.addEventListener('mouseleave', () => cring.classList.remove('on'));
+});
+
+/* NAV SCROLL */
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('raised', window.scrollY > 50);
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.transform = `scaleX(${window.scrollY/h})`;
+});
+
+/* TYPEWRITER */
+const lines = [
+  'Websites that convert.',
+  'Apps people actually use.',
+  'AI systems that work in production.',
+  'Creative content that stops the scroll.',
+];
+let li=0, ci=0, del=false;
+const twel = document.getElementById('tw-text');
+function tw() {
+  const cur = lines[li];
+  twel.textContent = del ? cur.slice(0,ci--) : cur.slice(0,ci++);
+  if (!del && ci===cur.length+1) { setTimeout(()=>{del=true;tw();},2200); return; }
+  if (del && ci<0) { del=false; li=(li+1)%lines.length; }
+  setTimeout(tw, del?40:78);
+}
+tw();
+
+/* SCROLL REVEAL — add anim-ready AFTER first frame so nothing starts invisible */
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.r,.rl,.rr').forEach(el => {
+      const rect = el.getBoundingClientRect();
+      // Elements already in viewport on load: show immediately
+      if (rect.top < window.innerHeight - 40) {
+        el.classList.add('in');
+      } else {
+        el.classList.add('anim-ready');
+      }
+    });
+
+    const robs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          robs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+
+    document.querySelectorAll('.r,.rl,.rr').forEach(el => {
+      if (!el.classList.contains('in')) robs.observe(el);
+    });
+
+    // Failsafe: reveal everything after 1.5s in case observer misses
+    setTimeout(() => {
+      document.querySelectorAll('.r,.rl,.rr').forEach(el => el.classList.add('in'));
+    }, 1500);
+  });
+});
+
+/* CARD POINTER GLOW */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+/* CARD TILT */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX-r.left)/r.width - .5;
+    const y = (e.clientY-r.top)/r.height - .5;
+    card.style.transform = `perspective(1000px) rotateX(${-y*4}deg) rotateY(${x*4}deg) translateY(-5px)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+/* CONTACT FORM */
+function handleForm(e) {
+  e.preventDefault();
+  const btn = document.getElementById('form-btn');
+  const txt = document.getElementById('form-btn-text');
+  btn.style.background = '#16A34A';
+  txt.textContent = '✓ Message Sent!';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.style.background = '';
+    txt.textContent = 'Send Message →';
+    btn.disabled = false;
+    e.target.reset();
+  }, 3500);
+}
+
+/* GSAP — section headings only, not cards (avoid conflict with CSS reveal) */
+if (typeof gsap !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.utils.toArray('h2.font-display').forEach(h => {
+    gsap.from(h, {
+      scrollTrigger: { trigger: h, start: 'top 90%', toggleActions: 'play none none none' },
+      opacity: 0, y: 20, duration: .7, ease: 'power2.out'
+    });
+  });
+}
+</script>
+</body>
+</html>
